@@ -70,3 +70,11 @@ curl -X DELETE http://localhost:8080/api/franchises/{franchiseId}/branches/{bran
 ```
 
 Responde 204. Si el producto no existe, responde 404.
+
+### Modificar stock
+
+```bash
+curl -X PATCH http://localhost:8080/api/franchises/{franchiseId}/branches/{branchId}/products/{productId}/stock -H "Content-Type: application/json" -d "{\"stock\":11}"
+```
+
+El valor reemplaza el stock anterior. Responde 200 con el producto.
