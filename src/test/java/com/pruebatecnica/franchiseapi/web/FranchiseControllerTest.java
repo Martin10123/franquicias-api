@@ -12,8 +12,10 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
 import com.pruebatecnica.franchiseapi.domain.exception.DuplicateFranchiseNameException;
+import com.pruebatecnica.franchiseapi.domain.exception.FranchiseNotFoundException;
 import com.pruebatecnica.franchiseapi.domain.model.Franchise;
 import com.pruebatecnica.franchiseapi.service.CreateFranchiseService;
+import com.pruebatecnica.franchiseapi.service.GetFranchiseService;
 
 import reactor.core.publisher.Mono;
 
@@ -26,6 +28,9 @@ class FranchiseControllerTest {
 
 	@MockitoBean
 	private CreateFranchiseService createFranchiseService;
+
+	@MockitoBean
+	private GetFranchiseService getFranchiseService;
 
 	@Test
 	void createsAFranchise() {
@@ -68,6 +73,28 @@ class FranchiseControllerTest {
 				.expectStatus().isEqualTo(409)
 				.expectBody()
 				.jsonPath("$.error").isEqualTo("Conflict");
+	}
+
+	@Test
+	void getsAFranchise() {
+		Franchise franchise = Franchise.create("Norte");
+		when(getFranchiseService.execute(franchise.id())).thenReturn(Mono.just(franchise));
+
+		client.get().uri("/api/franchises/" + franchise.id())
+				.exchange()
+				.expectStatus().isOk()
+				.expectBody()
+				.jsonPath("$.name").isEqualTo("Norte");
+	}
+
+	@Test
+	void missingFranchiseReturns404() {
+		when(getFranchiseService.execute("missing"))
+				.thenReturn(Mono.error(new FranchiseNotFoundException("missing")));
+
+		client.get().uri("/api/franchises/missing")
+				.exchange()
+				.expectStatus().isNotFound();
 	}
 
 }

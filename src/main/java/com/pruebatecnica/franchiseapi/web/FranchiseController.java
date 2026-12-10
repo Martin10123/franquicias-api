@@ -2,12 +2,15 @@ package com.pruebatecnica.franchiseapi.web;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.pruebatecnica.franchiseapi.service.CreateFranchiseService;
+import com.pruebatecnica.franchiseapi.service.GetFranchiseService;
 import com.pruebatecnica.franchiseapi.web.dto.FranchiseResponse;
 import com.pruebatecnica.franchiseapi.web.dto.NameRequest;
 
@@ -22,9 +25,11 @@ import reactor.core.publisher.Mono;
 public class FranchiseController {
 
 	private final CreateFranchiseService createFranchiseService;
+	private final GetFranchiseService getFranchiseService;
 
-	public FranchiseController(CreateFranchiseService createFranchiseService) {
+	public FranchiseController(CreateFranchiseService createFranchiseService, GetFranchiseService getFranchiseService) {
 		this.createFranchiseService = createFranchiseService;
+		this.getFranchiseService = getFranchiseService;
 	}
 
 	@PostMapping
@@ -32,6 +37,13 @@ public class FranchiseController {
 	public Mono<ResponseEntity<FranchiseResponse>> create(@Valid @RequestBody NameRequest request) {
 		return createFranchiseService.execute(request.name())
 				.map(franchise -> ResponseEntity.status(HttpStatus.CREATED).body(FranchiseResponse.from(franchise)));
+	}
+
+	@GetMapping("/{franchiseId}")
+	@Operation(summary = "Consultar una franquicia")
+	public Mono<ResponseEntity<FranchiseResponse>> get(@PathVariable String franchiseId) {
+		return getFranchiseService.execute(franchiseId)
+				.map(franchise -> ResponseEntity.ok(FranchiseResponse.from(franchise)));
 	}
 
 }

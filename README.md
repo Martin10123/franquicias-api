@@ -78,3 +78,11 @@ curl -X PATCH http://localhost:8080/api/franchises/{franchiseId}/branches/{branc
 ```
 
 El valor reemplaza el stock anterior. Responde 200 con el producto.
+
+### Consultar franquicia
+
+```bash
+curl http://localhost:8080/api/franchises/{franchiseId}
+```
+
+Responde 200 con la franquicia, sus sucursales y sus productos. Si no existe, responde 404.
