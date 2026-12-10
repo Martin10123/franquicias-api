@@ -9,9 +9,10 @@ spring:
   config:
     activate:
       on-profile: local
+  mongodb:
+    uri: ${MONGODB_URI:mongodb://localhost:27017/franchises}
   data:
     mongodb:
-      uri: ${MONGODB_URI:mongodb://localhost:27017/franchises}
       auto-index-creation: true
 
 ---
@@ -19,9 +20,10 @@ spring:
   config:
     activate:
       on-profile: prod
+  mongodb:
+    uri: ${MONGODB_URI}
   data:
     mongodb:
-      uri: ${MONGODB_URI}
       auto-index-creation: true
 
 management:
