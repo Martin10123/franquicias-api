@@ -86,3 +86,11 @@ curl http://localhost:8080/api/franchises/{franchiseId}
 ```
 
 Responde 200 con la franquicia, sus sucursales y sus productos. Si no existe, responde 404.
+
+### Producto con más stock por sucursal
+
+```bash
+curl http://localhost:8080/api/franchises/{franchiseId}/top-stock-products
+```
+
+Responde una lista con un producto por sucursal. La sucursal sin productos no aparece. Si dos productos empatan en stock, gana el nombre en orden alfabético. Si la franquicia no existe, responde 404.

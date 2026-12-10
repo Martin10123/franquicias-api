@@ -3,6 +3,8 @@ package com.pruebatecnica.franchiseapi.web;
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.Mockito.when;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webflux.test.autoconfigure.WebFluxTest;
@@ -15,7 +17,9 @@ import com.pruebatecnica.franchiseapi.domain.exception.DuplicateFranchiseNameExc
 import com.pruebatecnica.franchiseapi.domain.exception.FranchiseNotFoundException;
 import com.pruebatecnica.franchiseapi.domain.model.Franchise;
 import com.pruebatecnica.franchiseapi.service.CreateFranchiseService;
+import com.pruebatecnica.franchiseapi.domain.model.TopStockProduct;
 import com.pruebatecnica.franchiseapi.service.GetFranchiseService;
+import com.pruebatecnica.franchiseapi.service.GetTopStockProductsService;
 
 import reactor.core.publisher.Mono;
 
@@ -31,6 +35,9 @@ class FranchiseControllerTest {
 
 	@MockitoBean
 	private GetFranchiseService getFranchiseService;
+
+	@MockitoBean
+	private GetTopStockProductsService getTopStockProductsService;
 
 	@Test
 	void createsAFranchise() {
@@ -95,6 +102,20 @@ class FranchiseControllerTest {
 		client.get().uri("/api/franchises/missing")
 				.exchange()
 				.expectStatus().isNotFound();
+	}
+
+	@Test
+	void listsTheTopStockProductPerBranch() {
+		TopStockProduct product = new TopStockProduct("b1", "Centro", "p1", "Cafe", 8);
+		when(getTopStockProductsService.execute("f1")).thenReturn(Mono.just(List.of(product)));
+
+		client.get().uri("/api/franchises/f1/top-stock-products")
+				.exchange()
+				.expectStatus().isOk()
+				.expectBody()
+				.jsonPath("$[0].branchName").isEqualTo("Centro")
+				.jsonPath("$[0].productName").isEqualTo("Cafe")
+				.jsonPath("$[0].stock").isEqualTo(8);
 	}
 
 }

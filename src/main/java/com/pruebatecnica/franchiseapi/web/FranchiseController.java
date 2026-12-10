@@ -1,5 +1,7 @@
 package com.pruebatecnica.franchiseapi.web;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,8 +13,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.pruebatecnica.franchiseapi.service.CreateFranchiseService;
 import com.pruebatecnica.franchiseapi.service.GetFranchiseService;
+import com.pruebatecnica.franchiseapi.service.GetTopStockProductsService;
 import com.pruebatecnica.franchiseapi.web.dto.FranchiseResponse;
 import com.pruebatecnica.franchiseapi.web.dto.NameRequest;
+import com.pruebatecnica.franchiseapi.web.dto.TopStockResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -26,10 +30,15 @@ public class FranchiseController {
 
 	private final CreateFranchiseService createFranchiseService;
 	private final GetFranchiseService getFranchiseService;
+	private final GetTopStockProductsService getTopStockProductsService;
 
-	public FranchiseController(CreateFranchiseService createFranchiseService, GetFranchiseService getFranchiseService) {
+	public FranchiseController(
+			CreateFranchiseService createFranchiseService,
+			GetFranchiseService getFranchiseService,
+			GetTopStockProductsService getTopStockProductsService) {
 		this.createFranchiseService = createFranchiseService;
 		this.getFranchiseService = getFranchiseService;
+		this.getTopStockProductsService = getTopStockProductsService;
 	}
 
 	@PostMapping
@@ -44,6 +53,13 @@ public class FranchiseController {
 	public Mono<ResponseEntity<FranchiseResponse>> get(@PathVariable String franchiseId) {
 		return getFranchiseService.execute(franchiseId)
 				.map(franchise -> ResponseEntity.ok(FranchiseResponse.from(franchise)));
+	}
+
+	@GetMapping("/{franchiseId}/top-stock-products")
+	@Operation(summary = "Producto con más stock por sucursal")
+	public Mono<ResponseEntity<List<TopStockResponse>>> topStock(@PathVariable String franchiseId) {
+		return getTopStockProductsService.execute(franchiseId)
+				.map(products -> ResponseEntity.ok(products.stream().map(TopStockResponse::from).toList()));
 	}
 
 }
