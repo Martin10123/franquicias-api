@@ -62,3 +62,11 @@ curl -X POST http://localhost:8080/api/franchises/{franchiseId}/branches/{branch
 ```
 
 Responde 201 con el producto. El stock es el valor absoluto y no puede ser negativo.
+
+### Eliminar producto
+
+```bash
+curl -X DELETE http://localhost:8080/api/franchises/{franchiseId}/branches/{branchId}/products/{productId}
+```
+
+Responde 204. Si el producto no existe, responde 404.

@@ -10,8 +10,10 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
+import com.pruebatecnica.franchiseapi.domain.exception.ProductNotFoundException;
 import com.pruebatecnica.franchiseapi.domain.model.Product;
 import com.pruebatecnica.franchiseapi.service.AddProductService;
+import com.pruebatecnica.franchiseapi.service.DeleteProductService;
 
 import reactor.core.publisher.Mono;
 
@@ -24,6 +26,9 @@ class ProductControllerTest {
 
 	@MockitoBean
 	private AddProductService addProductService;
+
+	@MockitoBean
+	private DeleteProductService deleteProductService;
 
 	@Test
 	void addsAProduct() {
@@ -47,6 +52,25 @@ class ProductControllerTest {
 				.bodyValue("{\"name\":\"Cafe\",\"stock\":-1}")
 				.exchange()
 				.expectStatus().isBadRequest();
+	}
+
+	@Test
+	void deletesAProduct() {
+		when(deleteProductService.execute("f1", "b1", "p1")).thenReturn(Mono.empty());
+
+		client.delete().uri("/api/franchises/f1/branches/b1/products/p1")
+				.exchange()
+				.expectStatus().isNoContent();
+	}
+
+	@Test
+	void missingProductReturns404() {
+		when(deleteProductService.execute("f1", "b1", "missing"))
+				.thenReturn(Mono.error(new ProductNotFoundException("missing")));
+
+		client.delete().uri("/api/franchises/f1/branches/b1/products/missing")
+				.exchange()
+				.expectStatus().isNotFound();
 	}
 
 }

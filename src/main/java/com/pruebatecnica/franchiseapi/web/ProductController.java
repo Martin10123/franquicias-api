@@ -2,6 +2,7 @@ package com.pruebatecnica.franchiseapi.web;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -9,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.pruebatecnica.franchiseapi.service.AddProductService;
+import com.pruebatecnica.franchiseapi.service.DeleteProductService;
 import com.pruebatecnica.franchiseapi.web.dto.ProductRequest;
 import com.pruebatecnica.franchiseapi.web.dto.ProductResponse;
 
@@ -23,9 +25,11 @@ import reactor.core.publisher.Mono;
 public class ProductController {
 
 	private final AddProductService addProductService;
+	private final DeleteProductService deleteProductService;
 
-	public ProductController(AddProductService addProductService) {
+	public ProductController(AddProductService addProductService, DeleteProductService deleteProductService) {
 		this.addProductService = addProductService;
+		this.deleteProductService = deleteProductService;
 	}
 
 	@PostMapping
@@ -36,6 +40,16 @@ public class ProductController {
 			@Valid @RequestBody ProductRequest request) {
 		return addProductService.execute(franchiseId, branchId, request.name(), request.stock())
 				.map(product -> ResponseEntity.status(HttpStatus.CREATED).body(ProductResponse.from(product)));
+	}
+
+	@DeleteMapping("/{productId}")
+	@Operation(summary = "Eliminar un producto de la sucursal")
+	public Mono<ResponseEntity<Void>> delete(
+			@PathVariable String franchiseId,
+			@PathVariable String branchId,
+			@PathVariable String productId) {
+		return deleteProductService.execute(franchiseId, branchId, productId)
+				.thenReturn(ResponseEntity.noContent().build());
 	}
 
 }
