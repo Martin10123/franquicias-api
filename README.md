@@ -1,0 +1,38 @@
+# Franchise API
+
+API reactiva para administrar franquicias, sucursales y productos.
+
+## Requisitos
+
+- Java 21
+- Maven 3.9, o el wrapper incluido
+- Docker, para MongoDB local
+
+## Ejecutar en local
+
+Levantar MongoDB:
+
+```bash
+docker compose up -d
+```
+
+Arrancar la API. Sin `SPRING_PROFILES_ACTIVE` usa el perfil `local`.
+
+```bash
+./mvnw spring-boot:run
+```
+
+En Windows:
+
+```bash
+mvnw.cmd spring-boot:run
+```
+
+Salud: [http://localhost:8080/actuator/health](http://localhost:8080/actuator/health). Responde `UP` cuando MongoDB está disponible.
+
+## Perfiles
+
+- `local`: MongoDB en `mongodb://localhost:27017/franchises`. Se puede reemplazar con `MONGODB_URI`.
+- `prod`: exige `MONGODB_URI`.
+
+Los endpoints se agregan en los siguientes cambios del repositorio.
