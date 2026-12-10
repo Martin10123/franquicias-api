@@ -14,6 +14,7 @@ import com.pruebatecnica.franchiseapi.domain.exception.ProductNotFoundException;
 import com.pruebatecnica.franchiseapi.domain.model.Product;
 import com.pruebatecnica.franchiseapi.service.AddProductService;
 import com.pruebatecnica.franchiseapi.service.DeleteProductService;
+import com.pruebatecnica.franchiseapi.service.RenameProductService;
 import com.pruebatecnica.franchiseapi.service.UpdateProductStockService;
 
 import reactor.core.publisher.Mono;
@@ -33,6 +34,9 @@ class ProductControllerTest {
 
 	@MockitoBean
 	private UpdateProductStockService updateProductStockService;
+
+	@MockitoBean
+	private RenameProductService renameProductService;
 
 	@Test
 	void addsAProduct() {
@@ -89,6 +93,20 @@ class ProductControllerTest {
 				.expectStatus().isOk()
 				.expectBody()
 				.jsonPath("$.stock").isEqualTo(9);
+	}
+
+	@Test
+	void renamesAProduct() {
+		Product product = Product.create("Cafe", 4);
+		when(renameProductService.execute("f1", "b1", product.id(), "Te")).thenReturn(Mono.just(product.rename("Te")));
+
+		client.patch().uri("/api/franchises/f1/branches/b1/products/" + product.id() + "/name")
+				.contentType(MediaType.APPLICATION_JSON)
+				.bodyValue("{\"name\":\"Te\"}")
+				.exchange()
+				.expectStatus().isOk()
+				.expectBody()
+				.jsonPath("$.name").isEqualTo("Te");
 	}
 
 }

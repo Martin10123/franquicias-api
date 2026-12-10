@@ -12,7 +12,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.pruebatecnica.franchiseapi.service.AddProductService;
 import com.pruebatecnica.franchiseapi.service.DeleteProductService;
+import com.pruebatecnica.franchiseapi.service.RenameProductService;
 import com.pruebatecnica.franchiseapi.service.UpdateProductStockService;
+import com.pruebatecnica.franchiseapi.web.dto.NameRequest;
 import com.pruebatecnica.franchiseapi.web.dto.ProductRequest;
 import com.pruebatecnica.franchiseapi.web.dto.ProductResponse;
 import com.pruebatecnica.franchiseapi.web.dto.StockRequest;
@@ -30,14 +32,17 @@ public class ProductController {
 	private final AddProductService addProductService;
 	private final DeleteProductService deleteProductService;
 	private final UpdateProductStockService updateProductStockService;
+	private final RenameProductService renameProductService;
 
 	public ProductController(
 			AddProductService addProductService,
 			DeleteProductService deleteProductService,
-			UpdateProductStockService updateProductStockService) {
+			UpdateProductStockService updateProductStockService,
+			RenameProductService renameProductService) {
 		this.addProductService = addProductService;
 		this.deleteProductService = deleteProductService;
 		this.updateProductStockService = updateProductStockService;
+		this.renameProductService = renameProductService;
 	}
 
 	@PostMapping
@@ -68,6 +73,17 @@ public class ProductController {
 			@PathVariable String productId,
 			@Valid @RequestBody StockRequest request) {
 		return updateProductStockService.execute(franchiseId, branchId, productId, request.stock())
+				.map(product -> ResponseEntity.ok(ProductResponse.from(product)));
+	}
+
+	@PatchMapping("/{productId}/name")
+	@Operation(summary = "Cambiar el nombre del producto")
+	public Mono<ResponseEntity<ProductResponse>> rename(
+			@PathVariable String franchiseId,
+			@PathVariable String branchId,
+			@PathVariable String productId,
+			@Valid @RequestBody NameRequest request) {
+		return renameProductService.execute(franchiseId, branchId, productId, request.name())
 				.map(product -> ResponseEntity.ok(ProductResponse.from(product)));
 	}
 

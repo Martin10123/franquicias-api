@@ -11,5 +11,16 @@ services:
       timeout: 5s
       retries: 10
 
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      MONGODB_URI: mongodb://mongo:27017/franchises
+    depends_on:
+      mongo:
+        condition: service_healthy
+
 volumes:
   mongo-data:

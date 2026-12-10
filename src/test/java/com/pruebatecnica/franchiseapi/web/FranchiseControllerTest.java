@@ -20,6 +20,7 @@ import com.pruebatecnica.franchiseapi.service.CreateFranchiseService;
 import com.pruebatecnica.franchiseapi.domain.model.TopStockProduct;
 import com.pruebatecnica.franchiseapi.service.GetFranchiseService;
 import com.pruebatecnica.franchiseapi.service.GetTopStockProductsService;
+import com.pruebatecnica.franchiseapi.service.RenameFranchiseService;
 
 import reactor.core.publisher.Mono;
 
@@ -38,6 +39,9 @@ class FranchiseControllerTest {
 
 	@MockitoBean
 	private GetTopStockProductsService getTopStockProductsService;
+
+	@MockitoBean
+	private RenameFranchiseService renameFranchiseService;
 
 	@Test
 	void createsAFranchise() {
@@ -116,6 +120,20 @@ class FranchiseControllerTest {
 				.jsonPath("$[0].branchName").isEqualTo("Centro")
 				.jsonPath("$[0].productName").isEqualTo("Cafe")
 				.jsonPath("$[0].stock").isEqualTo(8);
+	}
+
+	@Test
+	void renamesAFranchise() {
+		Franchise franchise = Franchise.create("Norte");
+		when(renameFranchiseService.execute(franchise.id(), "Sur")).thenReturn(Mono.just(franchise.rename("Sur")));
+
+		client.patch().uri("/api/franchises/" + franchise.id() + "/name")
+				.contentType(MediaType.APPLICATION_JSON)
+				.bodyValue("{\"name\":\"Sur\"}")
+				.exchange()
+				.expectStatus().isOk()
+				.expectBody()
+				.jsonPath("$.name").isEqualTo("Sur");
 	}
 
 }

@@ -13,6 +13,7 @@ import org.springframework.test.web.reactive.server.WebTestClient;
 import com.pruebatecnica.franchiseapi.domain.exception.FranchiseNotFoundException;
 import com.pruebatecnica.franchiseapi.domain.model.Branch;
 import com.pruebatecnica.franchiseapi.service.AddBranchService;
+import com.pruebatecnica.franchiseapi.service.RenameBranchService;
 
 import reactor.core.publisher.Mono;
 
@@ -25,6 +26,9 @@ class BranchControllerTest {
 
 	@MockitoBean
 	private AddBranchService addBranchService;
+
+	@MockitoBean
+	private RenameBranchService renameBranchService;
 
 	@Test
 	void addsABranch() {
@@ -53,6 +57,20 @@ class BranchControllerTest {
 				.expectStatus().isNotFound()
 				.expectBody()
 				.jsonPath("$.status").isEqualTo(404);
+	}
+
+	@Test
+	void renamesABranch() {
+		Branch branch = Branch.create("Centro");
+		when(renameBranchService.execute("f1", branch.id(), "Sur")).thenReturn(Mono.just(branch.rename("Sur")));
+
+		client.patch().uri("/api/franchises/f1/branches/" + branch.id() + "/name")
+				.contentType(MediaType.APPLICATION_JSON)
+				.bodyValue("{\"name\":\"Sur\"}")
+				.exchange()
+				.expectStatus().isOk()
+				.expectBody()
+				.jsonPath("$.name").isEqualTo("Sur");
 	}
 
 }
