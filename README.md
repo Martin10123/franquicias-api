@@ -35,4 +35,14 @@ Salud: [http://localhost:8080/actuator/health](http://localhost:8080/actuator/he
 - `local`: MongoDB en `mongodb://localhost:27017/franchises`. Se puede reemplazar con `MONGODB_URI`.
 - `prod`: exige `MONGODB_URI`.
 
-Los endpoints se agregan en los siguientes cambios del repositorio.
+Swagger: [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)
+
+## Endpoints
+
+### Crear franquicia
+
+```bash
+curl -X POST http://localhost:8080/api/franchises -H "Content-Type: application/json" -d "{\"name\":\"Franquicia Norte\"}"
+```
+
+Responde 201 con la franquicia. Un nombre vacío responde 400. Un nombre repetido responde 409.
