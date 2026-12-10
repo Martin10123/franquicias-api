@@ -54,3 +54,11 @@ curl -X POST http://localhost:8080/api/franchises/{franchiseId}/branches -H "Con
 ```
 
 Responde 201 con la sucursal. Si la franquicia no existe, responde 404.
+
+### Agregar producto
+
+```bash
+curl -X POST http://localhost:8080/api/franchises/{franchiseId}/branches/{branchId}/products -H "Content-Type: application/json" -d "{\"name\":\"Cafe\",\"stock\":4}"
+```
+
+Responde 201 con el producto. El stock es el valor absoluto y no puede ser negativo.

@@ -1,0 +1,52 @@
+package com.pruebatecnica.franchiseapi.web;
+
+import static org.mockito.Mockito.when;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webflux.test.autoconfigure.WebFluxTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.reactive.server.WebTestClient;
+
+import com.pruebatecnica.franchiseapi.domain.model.Product;
+import com.pruebatecnica.franchiseapi.service.AddProductService;
+
+import reactor.core.publisher.Mono;
+
+@WebFluxTest(controllers = ProductController.class)
+@Import(GlobalExceptionHandler.class)
+class ProductControllerTest {
+
+	@Autowired
+	private WebTestClient client;
+
+	@MockitoBean
+	private AddProductService addProductService;
+
+	@Test
+	void addsAProduct() {
+		Product product = Product.create("Cafe", 4);
+		when(addProductService.execute("f1", "b1", "Cafe", 4)).thenReturn(Mono.just(product));
+
+		client.post().uri("/api/franchises/f1/branches/b1/products")
+				.contentType(MediaType.APPLICATION_JSON)
+				.bodyValue("{\"name\":\"Cafe\",\"stock\":4}")
+				.exchange()
+				.expectStatus().isCreated()
+				.expectBody()
+				.jsonPath("$.name").isEqualTo("Cafe")
+				.jsonPath("$.stock").isEqualTo(4);
+	}
+
+	@Test
+	void rejectsNegativeStock() {
+		client.post().uri("/api/franchises/f1/branches/b1/products")
+				.contentType(MediaType.APPLICATION_JSON)
+				.bodyValue("{\"name\":\"Cafe\",\"stock\":-1}")
+				.exchange()
+				.expectStatus().isBadRequest();
+	}
+
+}
