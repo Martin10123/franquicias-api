@@ -46,3 +46,11 @@ curl -X POST http://localhost:8080/api/franchises -H "Content-Type: application/
 ```
 
 Responde 201 con la franquicia. Un nombre vacío responde 400. Un nombre repetido responde 409.
+
+### Agregar sucursal
+
+```bash
+curl -X POST http://localhost:8080/api/franchises/{franchiseId}/branches -H "Content-Type: application/json" -d "{\"name\":\"Sucursal Centro\"}"
+```
+
+Responde 201 con la sucursal. Si la franquicia no existe, responde 404.
